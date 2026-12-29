@@ -8,6 +8,8 @@ First version, 0.1.0. Not released yet.
 
 ### New
 
+- What you attach stays in the message: screenshots, which open larger with a click, and files. They
+  are saved with the conversation and show on every screen.
 - The chat always follows the answer until you scroll up to read. The task list no longer covers
   the end of the answer, and folds to one line when the work ends.
 - One panel for Claude, GPT and local Ollama models, with several tabs at once.
