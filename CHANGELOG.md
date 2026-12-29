@@ -8,6 +8,11 @@ First version, 0.1.0. Not released yet.
 
 ### New
 
+- Large requests move forward on several fronts: Claude and GPT open agents for the parts that do
+  not depend on each other, and any model can hand a part to another open session of the project.
+- Each agent has its own line in the chat, with its steps, until it finishes.
+- A conversation you reopen can be seen by the other sessions, and they can write to it, before you
+  type anything in it.
 - What you attach stays in the message: screenshots, which open larger with a click, and files. They
   are saved with the conversation and show on every screen. They can be sent without any text.
 - The chat always follows the answer until you scroll up to read. The task list no longer covers

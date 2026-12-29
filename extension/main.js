@@ -249,7 +249,7 @@ function connect(context, host, setTitle, reopened) {
       const other = [...windows].find((w) => w !== self && w.current() === message.chat)
       if (other) return other.show()
     }
-    if (['list_chats', 'open_chat', 'delete_chat', 'edit_chat', 'fork_chat', 'aside', 'list_outside', 'import', 'search_chats', 'merge', 'restore'].includes(message.type)) {
+    if (['list_chats', 'open_chat', 'delete_chat', 'edit_chat', 'fork_chat', 'aside', 'list_outside', 'import', 'search_chats', 'merge', 'restore', 'ready'].includes(message.type)) {
       message.cwd = projectFolder()?.uri.fsPath ?? ''
     }
     if (message.type === 'list_models' || message.type === 'find_files') {
