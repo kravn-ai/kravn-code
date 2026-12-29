@@ -13,6 +13,8 @@ First version, 0.1.0. Not released yet.
 - Each agent has its own line in the chat, with its steps, until it finishes.
 - A button next to the model shows how many agents are working. It opens a list with what each one is
   doing, and the other open sessions of the project, working or idle. A click takes you there.
+- A model you download or remove with Ollama outside Kravn appears in or leaves the list by itself, in
+  seconds. So does Ollama when you start it or quit it.
 - If agents are cut because the program closed, the model is told on your next message and the chat
   shows which ones. Before, it could go on saying that they were still working.
 - A conversation you reopen can be seen by the other sessions, and they can write to it, before you
