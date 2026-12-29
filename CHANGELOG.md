@@ -8,6 +8,8 @@ First version, 0.1.0. Not released yet.
 
 ### New
 
+- The chat always follows the answer until you scroll up to read. The task list no longer covers
+  the end of the answer, and folds to one line when the work ends.
 - One panel for Claude, GPT and local Ollama models, with several tabs at once.
 - The same conversation can be open in the editor, the desktop app and the browser at the
   same time. A background agent keeps them together, and a permission waits for you even if
