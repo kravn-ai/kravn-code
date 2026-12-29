@@ -13,6 +13,8 @@ First version, 0.1.0. Not released yet.
 - Each agent has its own line in the chat, with its steps, until it finishes.
 - A button next to the model shows how many agents are working. It opens a list with what each one is
   doing, and the other open sessions of the project, working or idle. A click takes you there.
+- If agents are cut because the program closed, the model is told on your next message and the chat
+  shows which ones. Before, it could go on saying that they were still working.
 - A conversation you reopen can be seen by the other sessions, and they can write to it, before you
   type anything in it.
 - What you attach stays in the message: screenshots, which open larger with a click, and files. They
