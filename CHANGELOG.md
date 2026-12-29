@@ -1,0 +1,55 @@
+# Changelog
+
+What each version of Kravn Code brings.
+
+## [Unreleased]
+
+First version, 0.1.0. Not released yet.
+
+### New
+
+- One panel for Claude, GPT and local Ollama models, with several tabs at once.
+- The same conversation can be open in the editor, the desktop app and the browser at the
+  same time. A background agent keeps them together, and a permission waits for you even if
+  you close the window.
+- You can change to a model of another provider without leaving the conversation: the new
+  one gets what was said so far.
+- Workflows with any model: a script splits a big job among several agents, which can use
+  models from different providers. One permission before it starts, and a card with the
+  progress and a Stop button. Skills made for Claude Code's workflows, such as its security
+  scan, run with GPT and local models too.
+- The first time, Kravn picks a model from a provider you are signed in to, in the order of
+  the list.
+- While it works, the chat shows for how long, and says so if one step is taking a while.
+- Consecutive steps take one line in the chat, such as "6 commands · 3 more steps". Open it
+  to see each command, what it is for and its output, as in a terminal.
+- Changing the permission mode applies at once, also to the response in progress.
+- **Use the computer**, in the `+` menu: Kravn uses the programs of your Mac, such as Word or
+  the Terminal. It asks for each program, confirms what is hard to undo, and a notice with
+  **Stop** stays on screen. It needs the desktop app open. "No permissions" skips the
+  questions, but not what is forbidden.
+- Ask Kravn to open a page and the browser comes forward with it, also if it was closed.
+- The browser extension asks for each site inside the conversation, not in a window.
+- In the browser, what you ask is about the site you are on: "look at this project" on GitHub
+  reads the repository. Where there is no project, models no longer see a terminal.
+- `.kravn/` with rules, skills, commands, agents, MCP servers and memory for every
+  model, and automatic copy of what the project has from other tools.
+- Agents that use a model from any provider, with automatic download from Ollama.
+- The desktop app has Chat, with projects that carry their own instructions and files, and
+  Code. Its list lets you search everything, pin, rename, move, archive and delete.
+- Where the terminal is forbidden, every model still gets the text of what you attach,
+  PDF and Word included.
+- The tab of a conversation shows a small spinning ring while it is working. It stops when
+  it finishes or waits for your answer.
+- An image you paste or drop in the chat shows as a thumbnail. Click it to see it larger.
+- Conversations that are saved, searched, grouped, duplicated and archived.
+- `/import` brings Claude Code and Codex sessions; `/compact` works with every model.
+- Open sessions of a project see and message each other.
+- Compare, undo and redo changes, or work in a separate copy.
+- The permissions and hooks in `.claude/settings.json` apply to every model.
+- Each request ends with a line that says whether it was completed, stopped or failed, and
+  how long it took.
+- Side questions, suggested next message, questions with options and task progress.
+- Shortcuts, right-click, quick fixes, failing tests, git conflicts and notebook cells.
+- Sign-in from the chat for Claude, ChatGPT and Ollama's cloud models.
+- Thirteen languages.

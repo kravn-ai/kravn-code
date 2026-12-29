@@ -1,0 +1,9 @@
+/target
+/vendor
+/dist
+*.vsix
+.DS_Store
+node_modules/
+/.plan
+/extension/brag-plan.md
+/extension/package-lock.json

@@ -1,0 +1,384 @@
+{
+  "name": "kravn-code",
+  "displayName": "Kravn Code",
+  "description": "Un solo panel para Claude, GPT y modelos locales.",
+  "version": "0.1.0",
+  "publisher": "addlayer",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kravn-ai/kravn-code.git"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "main": "./main.js",
+  "activationEvents": [
+    "onWebviewPanel:kravn-code.window"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Kravn ejecuta comandos en tu proyecto."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "kravn-code.open",
+        "title": "Abrir en la barra lateral",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.newWindow",
+        "title": "Abrir en una pestaña nueva",
+        "category": "Kravn Code",
+        "icon": "media/kravn.svg"
+      },
+      {
+        "command": "kravn-code.newChat",
+        "title": "Conversación nueva",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.reopen",
+        "title": "Reabrir la última pestaña cerrada",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.add",
+        "title": "Agregar a Kravn",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.ask",
+        "title": "Preguntar a Kravn sobre este código",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.review",
+        "title": "Revisar los cambios de la conversación",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.allow",
+        "title": "Permitir este cambio",
+        "category": "Kravn Code",
+        "icon": "$(check)"
+      },
+      {
+        "command": "kravn-code.deny",
+        "title": "Rechazar este cambio",
+        "category": "Kravn Code",
+        "icon": "$(close)"
+      },
+      {
+        "command": "kravn-code.fixTest",
+        "title": "Arreglar esta prueba con Kravn",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.conflicts",
+        "title": "Resolver los conflictos con Kravn",
+        "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.addCell",
+        "title": "Agregar la celda a Kravn",
+        "category": "Kravn Code",
+        "icon": "media/kravn.svg"
+      },
+      {
+        "command": "kravn-code.walkthrough",
+        "title": "Primeros pasos",
+        "category": "Kravn Code"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "kravn-code.newWindow",
+          "group": "navigation"
+        },
+        {
+          "command": "kravn-code.allow",
+          "group": "navigation@1",
+          "when": "resourceScheme == kravn && kravn-code.deciding"
+        },
+        {
+          "command": "kravn-code.deny",
+          "group": "navigation@2",
+          "when": "resourceScheme == kravn && kravn-code.deciding"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "kravn-code.newWindow",
+          "group": "navigation",
+          "when": "view == kravn-code.chat"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "kravn-code.ask",
+          "group": "1_kravn@1",
+          "when": "resourceScheme == file && editorHasSelection"
+        },
+        {
+          "command": "kravn-code.add",
+          "group": "1_kravn@2",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "kravn-code.add",
+          "group": "5_kravn",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "testing/item/context": [
+        {
+          "command": "kravn-code.fixTest",
+          "group": "5_kravn"
+        }
+      ],
+      "testing/message/context": [
+        {
+          "command": "kravn-code.fixTest",
+          "group": "5_kravn"
+        }
+      ],
+      "scm/resourceGroup/context": [
+        {
+          "command": "kravn-code.conflicts",
+          "group": "5_kravn",
+          "when": "scmProvider == git && scmResourceGroup == merge"
+        }
+      ],
+      "scm/resourceState/context": [
+        {
+          "command": "kravn-code.conflicts",
+          "group": "5_kravn",
+          "when": "scmProvider == git && scmResourceGroup == merge"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "kravn-code.allow",
+          "when": "kravn-code.deciding"
+        },
+        {
+          "command": "kravn-code.deny",
+          "when": "kravn-code.deciding"
+        },
+        {
+          "command": "kravn-code.fixTest",
+          "when": "false"
+        }
+      ],
+      "notebook/cell/title": [
+        {
+          "command": "kravn-code.addCell",
+          "group": "inline@9"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "kravn-code",
+          "title": "Kravn Code",
+          "icon": "media/kravn.svg"
+        }
+      ]
+    },
+    "views": {
+      "kravn-code": [
+        {
+          "type": "webview",
+          "id": "kravn-code.chat",
+          "name": "Chat"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "kravn-code.open",
+        "key": "ctrl+alt+k"
+      },
+      {
+        "command": "kravn-code.newWindow",
+        "key": "ctrl+alt+n"
+      },
+      {
+        "command": "kravn-code.add",
+        "key": "ctrl+alt+l",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "kravn-code.ask",
+        "key": "ctrl+alt+p",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "kravn-code.review",
+        "key": "ctrl+alt+r"
+      }
+    ],
+    "configuration": {
+      "title": "Kravn Code",
+      "properties": {
+        "kravn-code.notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Avisar cuando una conversación que no estás viendo termina, pregunta algo o necesita permiso."
+        },
+        "kravn-code.sendWith": {
+          "type": "string",
+          "enum": [
+            "enter",
+            "ctrlEnter"
+          ],
+          "enumDescriptions": [
+            "Enter envía y Mayús+Enter baja de línea.",
+            "Ctrl+Enter o Cmd+Enter envía y Enter baja de línea."
+          ],
+          "default": "enter",
+          "description": "Tecla para enviar el mensaje."
+        },
+        "kravn-code.autosave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Guardar los archivos del proyecto con cambios sin guardar al enviar un mensaje, para que el modelo lea la última versión."
+        },
+        "kravn-code.suggestions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Sugerir el próximo mensaje cuando Claude o GPT terminan. Tab lo acepta. Consume un poco más de tu plan. Con modelos locales no se usa, porque los haría más lentos."
+        },
+        "kravn-code.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "es",
+            "en",
+            "pt",
+            "fr",
+            "it",
+            "de",
+            "ru",
+            "zh",
+            "ja",
+            "ko",
+            "uk",
+            "pl",
+            "id"
+          ],
+          "enumDescriptions": [
+            "El idioma del editor.",
+            "Español",
+            "English",
+            "Português",
+            "Français",
+            "Italiano",
+            "Deutsch",
+            "Русский",
+            "中文（简体）",
+            "日本語",
+            "한국어",
+            "Українська",
+            "Polski",
+            "Bahasa Indonesia"
+          ],
+          "default": "auto",
+          "description": "Idioma de Kravn. Se aplica al volver a abrir la pestaña. Los comandos y estos ajustes siguen el idioma del editor."
+        },
+        "kravn-code.timestamps": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mostrar la hora de tus mensajes y separar los días."
+        },
+        "kravn-code.archiveAfterDays": {
+          "type": "number",
+          "enum": [
+            0,
+            7,
+            14,
+            30,
+            90
+          ],
+          "enumItemLabels": [
+            "Nunca",
+            "7 días",
+            "14 días",
+            "30 días",
+            "90 días"
+          ],
+          "default": 14,
+          "description": "Archivar las conversaciones que no usás hace tiempo. Las que están en un grupo no se archivan. No se borra nada."
+        },
+        "kravn-code.usePythonEnvironment": {
+          "type": "boolean",
+          "default": true,
+          "description": "Usar el entorno de Python del proyecto en los comandos que ejecuta el modelo."
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "kravn",
+        "title": "Primeros pasos con Kravn Code",
+        "description": "Un solo panel para Claude, GPT y modelos locales.",
+        "steps": [
+          {
+            "id": "modelo",
+            "title": "Elegí un modelo",
+            "description": "Kravn encuentra solo lo que tenés instalado: Claude Code, Codex y Ollama. Si falta iniciar sesión, el botón aparece en el chat.\n[Abrir Kravn](command:kravn-code.open)",
+            "media": {
+              "markdown": "media/guide/modelo.md"
+            }
+          },
+          {
+            "id": "proyecto",
+            "title": "Contale cómo es tu proyecto",
+            "description": "Escribí `/init` y Kravn arma `AGENTS.md`, las reglas que van a seguir todos los modelos.",
+            "media": {
+              "markdown": "media/guide/proyecto.md"
+            }
+          },
+          {
+            "id": "codigo",
+            "title": "Preguntá desde el código",
+            "description": "Seleccioná código y usá el clic derecho o `Ctrl+Alt+P`.",
+            "media": {
+              "markdown": "media/guide/codigo.md"
+            }
+          },
+          {
+            "id": "cambios",
+            "title": "Revisá y deshacé",
+            "description": "Cada pedido termina con la lista de archivos que cambió. Podés verlos, deshacerlos o rehacerlos.",
+            "media": {
+              "markdown": "media/guide/cambios.md"
+            }
+          },
+          {
+            "id": "sesiones",
+            "title": "Trabajá con varias sesiones",
+            "description": "Abrí otra pestaña con otro modelo: se ven y se escriben entre ellas.\n[Abrir una pestaña](command:kravn-code.newWindow)",
+            "media": {
+              "markdown": "media/guide/sesiones.md"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
