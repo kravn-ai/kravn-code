@@ -4,7 +4,9 @@ What each version of Kravn Code brings.
 
 ## [Unreleased]
 
-First version, 0.1.0. Not released yet.
+## [0.1.0] - 2026-12-29
+
+First version.
 
 ### New
 
