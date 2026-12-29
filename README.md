@@ -41,6 +41,18 @@ Python 3.
 scripts/build.sh   # builds ../kravn-core first; leaves dist/kravn-code-darwin-arm64.vsix
 ```
 
+To test the updates: `node --test test/update.mjs`.
+
+Installed copies update to a version only if its release has `latest.json`, signed with the private
+key. The Release workflow signs when the repository has the secrets `TAURI_SIGNING_PRIVATE_KEY` and
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. To sign from a Mac that has the key:
+
+```sh
+gh release download v0.1.2 -p '*.vsix' -D dist --clobber
+scripts/release.sh   # leaves latest.json in dist/
+gh release upload v0.1.2 dist/latest.json
+```
+
 How it is built inside: [`architecture.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/architecture.md). Rules for
 working on it: [`AGENTS.md`](AGENTS.md).
 

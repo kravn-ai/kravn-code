@@ -32,9 +32,19 @@ jobs:
           node-version: 24
       - name: Check the scripts
         run: for f in extension/*.js; do node --check "$f"; done
+      - name: Test the updates
+        run: node --test test/update.mjs
       - run: SKIP_CORE=1 scripts/build.sh
+      # Without the key it publishes the extension, but the installed ones don't see it as an update.
+      - name: Sign the update
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then scripts/release.sh; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          path: dist/*.vsix
+          path: |
+            dist/*.vsix
+            dist/latest.json
           if-no-files-found: error

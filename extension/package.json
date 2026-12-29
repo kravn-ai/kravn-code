@@ -98,6 +98,11 @@
         "command": "kravn-code.walkthrough",
         "title": "Primeros pasos",
         "category": "Kravn Code"
+      },
+      {
+        "command": "kravn-code.update",
+        "title": "Buscar actualizaciones",
+        "category": "Kravn Code"
       }
     ],
     "menus": {

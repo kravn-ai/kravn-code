@@ -5,6 +5,7 @@ const { existsSync } = require('node:fs')
 const { spawn } = require('node:child_process')
 const { createInterface } = require('node:readline')
 const editor = require('./editor')
+const update = require('./update')
 const { say, language, catalog } = require('./i18n')
 
 const NAME = 'Kravn Code'
@@ -414,6 +415,7 @@ exports.activate = (context) => {
       act: (w, action) => w?.toPanel(JSON.stringify({ type: 'editing', action })),
     }),
   )
+  update.start(context, { vscode, say })
 }
 
 exports.deactivate = () => [...windows].forEach((w) => w.leave())

@@ -4,6 +4,13 @@ What each version of Kravn Code brings.
 
 ## [Unreleased]
 
+### New
+
+- Kravn Code updates itself: it finds a new version, downloads it in the background, checks its
+  signature and installs it. You choose when to reload the window. **Kravn Code: Check for
+  updates** in the command palette checks right away. To be asked before each download, set
+  `KRAVN_AUTO_UPDATE=0` or turn off the editor's `extensions.autoUpdate`.
+
 ## [0.1.0] - 2026-12-29
 
 First version.
