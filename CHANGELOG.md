@@ -11,6 +11,8 @@ First version, 0.1.0. Not released yet.
 - Large requests move forward on several fronts: Claude and GPT open agents for the parts that do
   not depend on each other, and any model can hand a part to another open session of the project.
 - Each agent has its own line in the chat, with its steps, until it finishes.
+- A button next to the model shows how many agents are working. It opens a list with what each one is
+  doing, and the other open sessions of the project, working or idle. A click takes you there.
 - A conversation you reopen can be seen by the other sessions, and they can write to it, before you
   type anything in it.
 - What you attach stays in the message: screenshots, which open larger with a click, and files. They

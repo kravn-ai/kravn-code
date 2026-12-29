@@ -244,12 +244,16 @@ function connect(context, host, setTitle, reopened) {
     if (message.type === 'compare') return compare(message)
     if (message.type === 'preview') return editor.preview(message.files, { id: message.permission, window: self })
     if (message.type === 'decide') editor.decided((p) => p.window === self && p.id === message.permission)
+    if (message.type === 'show_chat') {
+      const open = [...windows].find((w) => w.current() === message.chat)
+      return open ? open.show() : openWindow(context, message.chat)
+    }
     if (message.type === 'open_chat' || message.type === 'delete_chat') {
       // Dos ventanas con la misma conversación la mezclarían: se muestra la que ya la tiene.
       const other = [...windows].find((w) => w !== self && w.current() === message.chat)
       if (other) return other.show()
     }
-    if (['list_chats', 'open_chat', 'delete_chat', 'edit_chat', 'fork_chat', 'aside', 'list_outside', 'import', 'search_chats', 'merge', 'restore', 'ready'].includes(message.type)) {
+    if (['list_chats', 'open_chat', 'delete_chat', 'edit_chat', 'fork_chat', 'aside', 'list_outside', 'import', 'search_chats', 'merge', 'restore', 'ready', 'list_sessions'].includes(message.type)) {
       message.cwd = projectFolder()?.uri.fsPath ?? ''
     }
     if (message.type === 'list_models' || message.type === 'find_files') {
