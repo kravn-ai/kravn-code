@@ -1,5 +1,7 @@
-# Publishes a version when its tag is pushed: `git tag v0.1.0 && git push origin v0.1.0`.
-# Run by hand (Actions, Release, Run workflow) it builds and keeps the files without publishing.
+# Builds the Linux and Windows packages of a version when its tag is pushed: `git tag v0.1.4 && git push origin v0.1.4`.
+#
+# It doesn't publish. The Mac packages and the signature of the updates are made on a Mac that has the certificate and
+# the key, and the release is created from there: see "Publish a version" in README.md.
 name: Release
 
 on:
@@ -13,16 +15,29 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/ci.yml
-    secrets: inherit
-  publish:
+    with:
+      skip_mac: true
+
+  # One artifact with the four packages, to download them at once.
+  collect:
     needs: build
-    uses: kravn-ai/kravn-core/.github/workflows/publish.yml@main
+    runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
       attestations: write
-    with:
-      notes: |
-        Kravn Code for VS Code and RSCode, on Macs with Apple Silicon.
-
-        Download the `.vsix` and, in the editor, choose **Extensions: Install from VSIX...**.
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: kravn-code-*
+          merge-multiple: true
+          path: files
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: files/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: files/*.vsix
+          if-no-files-found: error

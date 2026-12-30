@@ -2,8 +2,8 @@
 const vscode = require('vscode')
 const path = require('node:path')
 const { existsSync } = require('node:fs')
-const { spawn } = require('node:child_process')
 const { createInterface } = require('node:readline')
+const program = require('./core')
 const editor = require('./editor')
 const update = require('./update')
 const { say, language, catalog } = require('./i18n')
@@ -70,8 +70,7 @@ async function findPython() {
 function environment() {
   const env = { ...process.env, KRAVN_ARCHIVE_DAYS: String(setting('archiveAfterDays')) }
   if (setting('suggestions')) env.KRAVN_SUGGESTIONS = '1'
-  if (python && setting('usePythonEnvironment')) Object.assign(env, { VIRTUAL_ENV: python, PATH: `${path.join(python, 'bin')}:${env.PATH}` })
-  return env
+  return python && setting('usePythonEnvironment') ? program.withPython(env, python) : env
 }
 
 function html(webview, media, preferences) {
@@ -184,7 +183,7 @@ function connect(context, host, setTitle, reopened) {
   }
 
   function start() {
-    const child = spawn(path.join(context.extensionPath, 'bin', 'kravn-core'), [], { stdio: ['pipe', 'pipe', 'ignore'], detached: true, env: environment() })
+    const child = program.start(context.extensionPath, environment())
     createInterface({ input: child.stdout }).on('line', (line) => core === child && fromCore(child, line))
     child.stdin.on('error', () => {})
     const ended = (reason) => {

@@ -4,7 +4,7 @@ One panel for Claude, GPT and local Ollama models, inside VS Code and RSCode. Yo
 change the model; the project's rules, skills, agents, MCP servers and memory stay
 the same.
 
-For now it runs only on Macs with Apple Silicon.
+It runs on macOS, Linux and Windows, on Intel/AMD (x64) and ARM (arm64) computers.
 
 ## What it does
 
@@ -34,29 +34,61 @@ What comes next: [`ROADMAP.md`](ROADMAP.md).
 ## Build
 
 You need Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen`, Node and
-Python 3.
+Python 3. On Linux, also `musl-tools`; on Windows, the C++ tools of Visual Studio and Git Bash, which
+runs the scripts.
 
 ```sh
 (cd ../kravn-core && cargo test --workspace)
-scripts/build.sh   # builds ../kravn-core first; leaves dist/kravn-code-darwin-arm64.vsix
+scripts/build.sh   # builds ../kravn-core first; leaves dist/kravn-code-<platform>.vsix for this computer
 ```
 
-To test the updates: `node --test test/update.mjs`.
-
-Installed copies update to a version only if its release has `latest.json`, signed with the private
-key. The Release workflow signs when the repository has the secrets `TAURI_SIGNING_PRIVATE_KEY` and
-`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. To sign from a Mac that has the key:
+`PLATFORM` builds for another system: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64` or
+`win32-arm64`. A Mac can build both Mac packages and, with `cargo-xwin` and LLVM, the Windows ones:
 
 ```sh
-gh release download v0.1.2 -p '*.vsix' -D dist --clobber
-scripts/release.sh   # leaves latest.json in dist/
-gh release upload v0.1.2 dist/latest.json
+PLATFORM=darwin-x64 scripts/build.sh
 ```
 
-Publishing a release also uploads its `.vsix` to the VS Code Marketplace, as `kravn.kravn-code`: that is
-the Marketplace workflow, with the organization secret `PAT_AZURE_DEVOPS`. A pre-release isn't uploaded by
-itself; to upload it, or to try again: `gh workflow run marketplace.yml -f tag=v0.1.3`. A copy installed from
-the Marketplace is updated by the Marketplace.
+To test, with a simulated model and without touching your data:
+
+```sh
+node --test test/update.mjs test/core.mjs                       # updates, and how the core starts
+node test/package.mjs dist/kravn-code-darwin-arm64.vsix         # a finished package
+node test/editor.mjs dist/kravn-code-darwin-arm64.vsix "/Applications/Visual Studio Code.app"
+```
+
+CI builds each package on its own system and runs these tests. To try a branch of `kravn-core`:
+`gh workflow run ci.yml --ref <branch> -f core_ref=<branch>`. Without `core_ref` it takes the branch with
+the same name, if there is one, or `main`.
+
+## Publish a version
+
+GitHub builds the Linux and Windows packages. The Mac ones, the signature and the release are made on a
+Mac that has the certificate and the key of the updates.
+
+1. Set the version in `extension/package.json` and its section in `CHANGELOG.md`, and push the tag. The
+   Release workflow leaves the four packages in one artifact.
+2. On the Mac, with the repositories in that same version:
+
+   ```sh
+   rm -f dist/*.vsix
+   gh run download <run> -n release -D dist     # its number: gh run list -w release.yml
+   for p in darwin-arm64 darwin-x64; do PLATFORM=$p scripts/build.sh; done
+   scripts/release.sh                           # signs; leaves latest.json and SHA256SUMS in dist/
+   gh release create v0.1.4 --verify-tag --title v0.1.4 --generate-notes \
+     dist/*.vsix dist/latest.json dist/SHA256SUMS
+   ```
+
+3. Publishing the release uploads its packages to the VS Code Marketplace.
+
+`scripts/release.sh` stops if one of the six packages is missing. To publish fewer, name them:
+`scripts/release.sh darwin-arm64 linux-x64`. On the other systems, Kravn stays in the version it has.
+
+Installed copies update to a version only if its release has `latest.json`, signed with the private key. A
+copy installed from the Marketplace is updated by the Marketplace.
+
+The Marketplace workflow uses the organization secret `PAT_AZURE_DEVOPS`. A pre-release isn't uploaded by
+itself; to upload it, or to try again: `gh workflow run marketplace.yml -f tag=v0.1.4`.
 
 How it is built inside: [`architecture.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/architecture.md). Rules for
 working on it: [`AGENTS.md`](AGENTS.md).

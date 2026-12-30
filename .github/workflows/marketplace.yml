@@ -1,5 +1,5 @@
-# Uploads a published version to the VS Code Marketplace: the same `.vsix` its GitHub release has.
-# Runs by itself when a release is published (not a pre-release), and by hand with a tag
+# Uploads a published version to the VS Code Marketplace: the same `.vsix` files its GitHub release has, one for each
+# system. Runs by itself when a release is published (not a pre-release), and by hand with a tag
 # (Actions, Marketplace, Run workflow).
 name: Marketplace
 
@@ -20,10 +20,9 @@ concurrency: marketplace
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
-      FILE: kravn-code-darwin-arm64.vsix
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -32,16 +31,21 @@ jobs:
       - name: Download the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$FILE" -p SHA256SUMS
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'kravn-code-*.vsix' -p SHA256SUMS
 
-      - name: Check the package
+      - name: Check the packages
         run: |
-          sha256sum --check --strict --ignore-missing SHA256SUMS
-          unzip -p "$FILE" extension/package.json > package.json
-          test "$(jq -r '"\(.publisher).\(.name) v\(.version)"' package.json)" = "kravn.kravn-code $TAG"
-          rm package.json
+          for f in *.vsix; do
+            grep -F "  $f" SHA256SUMS | sha256sum --check --strict
+            platform="${f#kravn-code-}"
+            unzip -p "$f" extension.vsixmanifest | grep "TargetPlatform=\"${platform%.vsix}\"" >/dev/null
+            unzip -p "$f" extension/package.json > package.json
+            test "$(jq -r '"\(.publisher).\(.name) v\(.version)"' package.json)" = "kravn.kravn-code $TAG"
+            rm package.json
+          done
 
+      # What the Marketplace already has is skipped, so it can be run again if one failed.
       - name: Upload
         env:
           VSCE_PAT: ${{ secrets.PAT_AZURE_DEVOPS }}
-        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath "$FILE" --skip-duplicate
+        run: npx --yes @vscode/vsce@4.1.1 publish --skip-duplicate --packagePath ./*.vsix

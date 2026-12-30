@@ -25,7 +25,9 @@ const settle = () => new Promise((r) => setTimeout(r, 120))
 
 // ---- Claves y firmas de prueba, con la misma herramienta que usa la publicación
 
-const TAURI = spawnSync('cargo', ['tauri', '--version']).status === 0 ? ['cargo', 'tauri'] : ['npx', '--yes', '@tauri-apps/cli@2']
+// En Windows, `npx` es un archivo de comandos y Node no lo puede iniciar: se usa el programa que llama.
+const NPX = process.platform === 'win32' ? [process.execPath, path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npx-cli.js')] : ['npx']
+const TAURI = spawnSync('cargo', ['tauri', '--version']).status === 0 ? ['cargo', 'tauri'] : [...NPX, '--yes', '@tauri-apps/cli@2']
 function tauri(...args) {
   const { TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PATH, TAURI_SIGNING_PRIVATE_KEY_PASSWORD, ...env } = process.env
   execFileSync(TAURI[0], [...TAURI.slice(1), 'signer', ...args], { env, stdio: 'pipe' })
@@ -226,7 +228,6 @@ test('igual o anterior: nada, y a mano dice que está al día', async (t) => {
 const absent = {
   404: () => (site.status = 404),
   500: () => (site.status = 500),
-  'otra plataforma': () => (site.manifest.platforms = { 'plan9-mips': {} }),
   'respuesta que no es JSON': () => (site.raw = '<html>'),
 }
 for (const [name, prepare] of Object.entries(absent)) {
@@ -240,6 +241,27 @@ for (const [name, prepare] of Object.entries(absent)) {
     assert.deepEqual(w.texts(), [UNKNOWN])
   })
 }
+
+test('de todas las plataformas, baja la de esta computadora', async (t) => {
+  const all = ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64', 'win32-arm64']
+  const { platforms } = site.manifest
+  site.manifest.platforms = Object.fromEntries([...all.map((p) => [p, { url: `${releases}download/v0.2.0/kravn-code-${p}.vsix`, signature: 'bm8=' }]), [PLATFORM, platforms[PLATFORM]]])
+  const w = open(t, { manual: true })
+  await w.search()
+  assert.deepEqual(w.texts(), [READY])
+  assert.deepEqual(asked.filter((u) => u.endsWith('.vsix')), [`/releases/download/v0.2.0/kravn-code-${PLATFORM}.vsix`])
+})
+
+test('una versión que no salió para esta computadora: no avisa, y a mano dice que está al día', async (t) => {
+  site.manifest.platforms = { 'plan9-mips': site.manifest.platforms[PLATFORM] }
+  const quiet = open(t)
+  await finished(quiet, 1)
+  assert.deepEqual(quiet.shown, [])
+  const w = open(t, { manual: true })
+  await w.search()
+  assert.deepEqual(w.texts(), [LATEST])
+  assert.ok(!asked.some((u) => u.endsWith('.vsix')))
+})
 
 test('un servidor que no responde se corta', async (t) => {
   site.slow = 400

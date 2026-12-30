@@ -1,13 +1,26 @@
-# Builds the extension for VS Code and RSCode.
+# Builds and tries the extension for VS Code and RSCode on each system.
 # release.yml calls it too, so a release publishes exactly what passed here.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, platforms]
   pull_request:
-  workflow_dispatch: {}
-  workflow_call: {}
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: Branch or tag of kravn-core. Empty, the one named like this branch or, if there isn't, main.
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      core_ref:
+        type: string
+        default: ""
+      skip_mac:
+        description: Leave out the Mac packages.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,34 +30,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: kravn-ai/kravn-core/.github/actions/setup@main
-        with:
-          core: "true"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Check the scripts
-        run: for f in extension/*.js; do node --check "$f"; done
-      - name: Test the updates
-        run: node --test test/update.mjs
-      - run: SKIP_CORE=1 scripts/build.sh
-      # Without the key it publishes the extension, but the installed ones don't see it as an update.
-      - name: Sign the update
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then scripts/release.sh; fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release
-          path: |
-            dist/*.vsix
-            dist/latest.json
-          if-no-files-found: error
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-x64, target: x86_64-unknown-linux-musl, os: ubuntu-24.04 }
+          - { platform: linux-arm64, target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { platform: win32-x64, target: x86_64-pc-windows-msvc, os: windows-2025 }
+          - { platform: win32-arm64, target: aarch64-pc-windows-msvc, os: windows-11-arm }
+    uses: ./.github/workflows/package.yml
+    with:
+      platform: ${{ matrix.platform }}
+      target: ${{ matrix.target }}
+      os: ${{ matrix.os }}
+      core_ref: ${{ inputs.core_ref }}
+
+  # Apart: GitHub may have no free Mac and cancel these after 15 minutes. The other packages are there anyway.
+  mac:
+    if: ${{ !inputs.skip_mac }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: darwin-arm64, target: aarch64-apple-darwin }
+          - { platform: darwin-x64, target: x86_64-apple-darwin }
+    uses: ./.github/workflows/package.yml
+    with:
+      platform: ${{ matrix.platform }}
+      target: ${{ matrix.target }}
+      os: macos-15
+      core_ref: ${{ inputs.core_ref }}

@@ -4,6 +4,23 @@ What each version of Kravn Code brings.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-30
+
+### New
+
+- Kravn Code runs on Windows and Linux, and on Macs with an Intel processor. The Marketplace gives
+  each computer its own package.
+- On Windows, your `Bash(…)` and `PowerShell(…)` permission rules apply to GPT and local models,
+  with the other names of each command (`rm`, `del`, `Remove-Item`) and with any way of writing a path.
+
+### Known limits
+
+- Using the programs of the computer is only available on Mac, with the desktop app.
+- Word documents attached to a model without tools are read on Mac only. On Linux and Windows, PDF
+  files need `pdftotext`.
+- On Linux, the commands of GPT and local models run isolated with `bubblewrap`. Ubuntu 24.04 blocks it until
+  you install its AppArmor profile; Kravn Code says so in the conversation when it happens.
+
 ## [0.1.3] - 2026-12-30
 
 ### New

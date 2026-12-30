@@ -21,8 +21,12 @@ password.
 Each request ends with the list of files it changed: you can compare them, undo them
 and redo them. `/import` brings your Claude Code and Codex sessions.
 
-The project's files live in `.kravn/`. Your conversations stay on your computer, in
-`~/Library/Application Support/Kravn Code/chats`.
+The project's files live in `.kravn/`. Your conversations stay on your computer, in the
+`chats` folder of:
+
+- **macOS:** `~/Library/Application Support/Kravn Code`
+- **Linux:** `~/.local/share/kravn-code`
+- **Windows:** `%LOCALAPPDATA%\Kravn Code`
 
 The panel, the commands and the settings follow the editor's language. To choose
 another one for the panel, change `kravn-code.language`.

@@ -24,7 +24,6 @@ Left for when the rest is finished:
 - See, edit and delete the memory from the panel.
 - Let models use the personal skills of other tools on their own. There can be
   hundreds, so it needs a way to choose.
-- Linux, Windows and Intel Macs. The package and several paths are Mac only.
 - Notarize the app with Apple, to install it on other Macs without warnings.
 - Publishing, after the legal review in
   [`security-model.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/security-model.md#before-selling-or-listing-it-in-a-store).

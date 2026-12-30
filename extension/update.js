@@ -17,7 +17,7 @@ const DEFAULTS = {
   // Si pasa este tiempo sin recibir nada, se corta.
   idle: MINUTE,
   longest: 60 * MINUTE,
-  // Hoy pesa 150 MB.
+  // Según el sistema, pesa entre 140 y 190 MB.
   largest: 500 * 1024 * 1024,
   /** Cuándo arrancó este proceso: lo instalado antes de eso ya tendría que estar en uso. */
   started: Date.now() - process.uptime() * 1000,
@@ -217,7 +217,7 @@ function start(context, { vscode, say, ...options }) {
     if ((await window.showInformationMessage(text, say('Recargar ventana'))) === say('Recargar ventana')) vscode.commands.executeCommand('workbench.action.reloadWindow')
   }
 
-  /** Lo publicado, o nada si no hay versión para esta computadora. */
+  /** Lo publicado, o nada si todavía no hay nada. Sin `url` si no salió para esta computadora. */
   async function latest() {
     let text = ''
     try {
@@ -278,7 +278,8 @@ function start(context, { vscode, say, ...options }) {
       await context.globalState.update(LAST_CHECK, Date.now())
       if (!found) return { missing: true }
       if (!newer(found.version, pending() ?? current)) return {}
-      if (!found.url) return { missing: true }
+      // Salió para otros sistemas: acá sigue siendo la última.
+      if (!found.url) return {}
       if (!download) return { available: found.version }
       try {
         await install(found, report)

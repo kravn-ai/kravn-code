@@ -1,0 +1,107 @@
+# Builds the extension for one system, on a computer with that system, and tries the finished package.
+# ci.yml calls it once for each one.
+name: Package
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: One of VS Code's names, like linux-x64.
+        type: string
+        required: true
+      target:
+        description: The same system, with Rust's name.
+        type: string
+        required: true
+      os:
+        description: Runner.
+        type: string
+        required: true
+      core_ref:
+        description: Branch or tag of kravn-core. Empty, the one named like this one or, if there isn't, main.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 60
+    env:
+      FILE: dist/kravn-code-${{ inputs.platform }}.vsix
+    steps:
+      # The scripts need the line endings they have in git.
+      - name: Keep the line endings
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Its setup is taken from the same place, so a branch of kravn-core is tried whole.
+      - name: Clone kravn-core
+        env:
+          CORE_REF: ${{ inputs.core_ref }}
+        run: |
+          url=https://github.com/kravn-ai/kravn-core.git
+          ref="$CORE_REF"
+          if [ -z "$ref" ]; then
+            ref=main
+            if git ls-remote --exit-code "$url" "refs/tags/$GITHUB_REF_NAME" "refs/heads/$GITHUB_REF_NAME" >/dev/null; then ref="$GITHUB_REF_NAME"; fi
+          fi
+          git clone --quiet --depth 1 --branch "$ref" "$url" ../kravn-core
+          cp -R ../kravn-core/.github/actions/setup .setup
+          echo "- kravn-core: $ref, $(git -C ../kravn-core rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: ./.setup
+        with:
+          target: ${{ inputs.target }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The C compiler for the static program, and what the editor needs to open without a screen.
+      - name: Install the system tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy musl-tools xvfb libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxkbfile1 libsecret-1-0
+
+      - name: Check the scripts
+        run: for f in extension/*.js test/*.mjs; do node --check "$f"; done
+      - name: Test the scripts
+        run: node --test test/update.mjs test/core.mjs
+      - name: Build
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: scripts/build.sh
+
+      # The package for Intel is built and tried on Apple Silicon.
+      - name: Make sure Intel programs run
+        if: inputs.platform == 'darwin-x64'
+        run: arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+      - name: Try the package
+        run: node test/package.mjs "$FILE"
+      - name: Try it in VS Code
+        if: runner.os != 'macOS'
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          mkdir ../vscode
+          from=https://update.code.visualstudio.com/latest
+          if [ "$RUNNER_OS" = Linux ]; then
+            curl -fsSL "$from/$PLATFORM/stable" | tar xz -C ../vscode --strip-components=1
+            xvfb-run -a node test/editor.mjs "$FILE" ../vscode
+          else
+            curl -fsSL -o ../vscode.zip "$from/$PLATFORM-archive/stable"
+            # The tar of Windows opens zip files; the runner has no unzip.
+            /c/Windows/System32/tar.exe -xf ../vscode.zip -C ../vscode
+            node test/editor.mjs "$FILE" ../vscode
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kravn-code-${{ inputs.platform }}
+          path: ${{ env.FILE }}
+          if-no-files-found: error

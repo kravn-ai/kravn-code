@@ -32,9 +32,10 @@ All of them start with `kravn-code.`:
 
 ## Updates
 
-Kravn Code is not in a marketplace, so it updates itself. It checks a few seconds after it
-starts and every 6 hours, once for all the open windows. A new version is downloaded in the
-background and installed only if its signature is Kravn's and names that same version.
+The editor updates a copy installed from its marketplace. One installed from a `.vsix` file updates
+itself: it checks a few seconds after it starts and every 6 hours, once for all the open windows. A
+new version is downloaded in the background and installed only if its signature is Kravn's and names
+that same version.
 
 Then each window offers **Reload window**, and the status bar keeps **Reload to update** until
 you do. It never reloads by itself. After the update, one window says so and links to what's new.
