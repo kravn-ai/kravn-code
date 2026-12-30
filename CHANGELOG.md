@@ -2,6 +2,14 @@
 
 What each version of Kravn Code brings.
 
+## [Unreleased]
+
+### Fixed
+
+- Signing in or renewing no longer stays waiting when the browser doesn't open: Kravn asks again by
+  itself and, if no page appears, it says so and lets you retry.
+- Signing in goes on if the window changes process while you finish in the browser.
+
 ## [0.1.2] - 2026-12-29
 
 ### New

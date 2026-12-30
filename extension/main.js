@@ -97,6 +97,8 @@ function connect(context, host, setTitle, reopened) {
   const busy = new Set()
   /** Permisos y preguntas sin responder: mientras haya uno, el trabajo está detenido. */
   const waiting = new Set()
+  /** Si se espera que el usuario termine de iniciar sesión en el navegador: cortar la conexión lo cancelaría. */
+  let signing = false
   /** Contenidos anteriores pedidos al núcleo para comparar. */
   const comparing = new Map()
   let core
@@ -145,6 +147,7 @@ function connect(context, host, setTitle, reopened) {
       return comparing.delete(id)
     }
     if (type === 'connected') return
+    if (type === 'sign_in') signing = JSON.parse(line).step.kind === 'waiting'
     // La sesión es del programa de cada empresa: vale para todas las ventanas.
     if (type === 'sign_in' && JSON.parse(line).step.kind === 'done') return windows.forEach((w) => w.toPanel(line))
     toPanel(line)
@@ -187,6 +190,7 @@ function connect(context, host, setTitle, reopened) {
     const ended = (reason) => {
       if (core !== child) return
       core = undefined
+      signing = false
       toPanel(error(say('El núcleo de Kravn se cerró{}. Volvé a enviar el mensaje para reiniciarlo.', reason)))
       for (const chat of chats) toPanel(JSON.stringify({ type: 'done', chat }))
       chats.clear()
@@ -200,13 +204,14 @@ function connect(context, host, setTitle, reopened) {
   }
 
   function toCore(message) {
+    if (message.type === 'cancel_sign_in') signing = false
     core ??= start()
     core.stdin.write(JSON.stringify(message) + '\n')
   }
 
   // La configuración nueva vale desde el próximo mensaje: la conversación se retoma sola.
   function restart() {
-    if (!core || busy.size) return
+    if (!core || busy.size || signing) return
     const child = core
     core = undefined
     for (const chat of chats) child.stdin.write(JSON.stringify({ type: 'close', chat }) + '\n')
