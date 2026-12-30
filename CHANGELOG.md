@@ -4,6 +4,17 @@ What each version of Kravn Code brings.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-30
+
+### New
+
+- Kravn Code can be installed from the VS Code Marketplace, which also keeps that copy up to date.
+
+### Changed
+
+- The extension is now published as `kravn.kravn-code`. If you have the previous one
+  (`addlayer.kravn-code`), uninstall it.
+
 ### Fixed
 
 - Signing in or renewing no longer stays waiting when the browser doesn't open: Kravn asks again by

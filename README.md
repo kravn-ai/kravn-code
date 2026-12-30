@@ -53,6 +53,11 @@ scripts/release.sh   # leaves latest.json in dist/
 gh release upload v0.1.2 dist/latest.json
 ```
 
+Publishing a release also uploads its `.vsix` to the VS Code Marketplace, as `kravn.kravn-code`: that is
+the Marketplace workflow, with the organization secret `PAT_AZURE_DEVOPS`. A pre-release isn't uploaded by
+itself; to upload it, or to try again: `gh workflow run marketplace.yml -f tag=v0.1.3`. A copy installed from
+the Marketplace is updated by the Marketplace.
+
 How it is built inside: [`architecture.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/architecture.md). Rules for
 working on it: [`AGENTS.md`](AGENTS.md).
 

@@ -82,7 +82,7 @@ function publish(version, signature, more = {}) {
 let count = 0
 const newFolder = () => path.join(root, `storage-${count++}`)
 
-function open(t, { version = '0.1.0', folder = newFolder(), state = new Map(), answers = {}, autoUpdate = true, mode = 1, manual = false, ...options } = {}) {
+function open(t, { version = '0.1.0', folder = newFolder(), state = new Map(), answers = {}, autoUpdate = true, mode = 1, source, manual = false, ...options } = {}) {
   const w = { folder, state, shown: [], ran: [], opened: [], installed: [], progress: [], bar: undefined, commands: {} }
   const message = (kind) => async (text, ...buttons) => {
     w.shown.push({ kind, text, buttons })
@@ -112,7 +112,12 @@ function open(t, { version = '0.1.0', folder = newFolder(), state = new Map(), a
       },
     },
   }
+  const extensions = newFolder()
+  const name = `kravn.kravn-code-${version}`
+  fs.mkdirSync(extensions)
+  if (source) fs.writeFileSync(path.join(extensions, 'extensions.json'), JSON.stringify([{ relativeLocation: 'otra', metadata: {} }, { relativeLocation: name, metadata: { source } }]))
   const context = {
+    extensionPath: path.join(extensions, name),
     extension: { packageJSON: { version } },
     extensionMode: mode,
     globalStorageUri: { fsPath: folder },
@@ -329,6 +334,19 @@ for (const value of ['0', 'False', 'OFF', 'no', 'autoUpdate']) {
 test('otro valor de la variable la deja encendida', async (t) => {
   process.env.KRAVN_AUTO_UPDATE = '1'
   const w = open(t)
+  await until(() => w.installed.length)
+})
+
+test('la que se instaló desde la tienda la actualiza la tienda, pero a mano busca', async (t) => {
+  const w = open(t, { source: 'gallery' })
+  await settle()
+  assert.deepEqual(asked, [])
+  await w.search()
+  assert.equal(w.installed.length, 1)
+})
+
+test('la que se instaló desde un archivo se actualiza sola', async (t) => {
+  const w = open(t, { source: 'vsix' })
   await until(() => w.installed.length)
 })
 

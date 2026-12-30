@@ -156,6 +156,16 @@ function lock(file) {
 
 // ---- En el editor
 
+/** Si se instaló desde la tienda del editor. A esa copia la actualiza la tienda. */
+function fromStore(extension) {
+  try {
+    const all = JSON.parse(fs.readFileSync(path.join(extension, '..', 'extensions.json'), 'utf8'))
+    return all.find((e) => e.relativeLocation === path.basename(extension))?.metadata?.source === 'gallery'
+  } catch {
+    return false
+  }
+}
+
 /** Registra el comando y deja andando la búsqueda. `options` es solo para las pruebas. */
 function start(context, { vscode, say, ...options }) {
   const { releases, key, first, every, idle, longest, largest, started } = { ...DEFAULTS, ...options }
@@ -288,6 +298,7 @@ function start(context, { vscode, say, ...options }) {
 
   /** La búsqueda de fondo: si falla, no muestra nada. */
   async function look() {
+    if (fromStore(context.extensionPath)) return
     busy++
     const result = await run({ download: automatic() }).catch(note)
     busy--
