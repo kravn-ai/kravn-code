@@ -8,8 +8,8 @@ It runs on macOS, Linux and Windows, on Intel/AMD (x64) and ARM (arm64) computer
 
 ## What it does
 
-- **Any model you have.** Finds Claude Code, Codex and Ollama, and signs you in from
-  the chat. Details: [`models.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/models.md).
+- **Any model you have.** Finds Claude Code, Codex, Google Antigravity and Ollama,
+  signs you in from the chat and shows what you have used of each paid plan. Details: [`models.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/models.md).
 - **One project folder.** `.kravn/` holds the rules, skills, commands, agents and MCP
   servers for every model, and takes in what other tools left in the project.
   Details: [`project-context.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/project-context.md).

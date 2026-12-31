@@ -1,6 +1,6 @@
 # Kravn Code
 
-One panel for Claude, GPT and local Ollama models. You change the model; the
+One panel for Claude, GPT, Gemini and local Ollama models. You change the model; the
 project's rules, skills, agents, MCP servers and memory stay the same.
 
 ## What each model needs
@@ -8,9 +8,12 @@ project's rules, skills, agents, MCP servers and memory stay the same.
 - **Local:** Ollama with a downloaded model. Nothing leaves your computer.
 - **Claude:** Claude Code installed.
 - **GPT:** Codex installed.
+- **Gemini:** Google Antigravity's terminal program, `agy`, installed.
 
 If you need to sign in, the button appears in the chat. Kravn never sees your
 password.
+
+The `$` button shows what you have used of each paid plan and when it renews.
 
 ## To start
 

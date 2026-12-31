@@ -19,8 +19,7 @@ Left for when the rest is finished:
 
 ## Later
 
-- **Antigravity** as a provider, with its paid plan. It is not known yet whether Opus
-  shows up there: the current account only offers Gemini models.
+- Importing the sessions of Antigravity, and running its hooks for the end of an answer.
 - See, edit and delete the memory from the panel.
 - Let models use the personal skills of other tools on their own. There can be
   hundreds, so it needs a way to choose.

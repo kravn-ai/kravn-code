@@ -1,7 +1,7 @@
 {
   "name": "kravn-code",
   "displayName": "Kravn Code",
-  "description": "Un solo panel para Claude, GPT y modelos locales.",
+  "description": "Un solo panel para Claude, GPT, Gemini y modelos locales.",
   "version": "0.1.4",
   "publisher": "kravn",
   "private": true,
@@ -340,12 +340,12 @@
       {
         "id": "kravn",
         "title": "Primeros pasos con Kravn Code",
-        "description": "Un solo panel para Claude, GPT y modelos locales.",
+        "description": "Un solo panel para Claude, GPT, Gemini y modelos locales.",
         "steps": [
           {
             "id": "modelo",
             "title": "Elegí un modelo",
-            "description": "Kravn encuentra solo lo que tenés instalado: Claude Code, Codex y Ollama. Si falta iniciar sesión, el botón aparece en el chat.\n[Abrir Kravn](command:kravn-code.open)",
+            "description": "Kravn encuentra solo lo que tenés instalado: Claude Code, Codex, Antigravity y Ollama. Si falta iniciar sesión, el botón aparece en el chat.\n[Abrir Kravn](command:kravn-code.open)",
             "media": {
               "markdown": "media/guide/modelo.md"
             }
