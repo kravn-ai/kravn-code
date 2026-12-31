@@ -1,6 +1,6 @@
-# Uploads a published version to the VS Code Marketplace: the same `.vsix` files its GitHub release has, one for each
-# system. Runs by itself when a release is published (not a pre-release), and by hand with a tag
-# (Actions, Marketplace, Run workflow).
+# Uploads a published version to the VS Code Marketplace and to Open VSX, the store of the other editors: the same
+# `.vsix` files its GitHub release has, one for each system. Runs by itself when a release is published (not a
+# pre-release), and by hand with a tag (Actions, Marketplace, Run workflow).
 name: Marketplace
 
 on:
@@ -19,6 +19,12 @@ concurrency: marketplace
 
 jobs:
   upload:
+    name: ${{ matrix.store }}
+    strategy:
+      # If one store is down, the version still reaches the other.
+      fail-fast: false
+      matrix:
+        store: [VS Code Marketplace, Open VSX]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -44,8 +50,22 @@ jobs:
             rm package.json
           done
 
-      # What the Marketplace already has is skipped, so it can be run again if one failed.
-      - name: Upload
+      # What a store already has is skipped, so it can be run again if one failed.
+      - name: Upload to the VS Code Marketplace
+        if: matrix.store == 'VS Code Marketplace'
         env:
           VSCE_PAT: ${{ secrets.PAT_AZURE_DEVOPS }}
         run: npx --yes @vscode/vsce@4.1.1 publish --skip-duplicate --packagePath ./*.vsix
+
+      - name: Upload to Open VSX
+        if: matrix.store == 'Open VSX'
+        env:
+          OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "::warning::Not uploaded to Open VSX: the OPEN_VSX_TOKEN secret is missing."
+            exit 0
+          fi
+          # The publisher has to exist there before its first extension.
+          curl -fsS -o /dev/null https://open-vsx.org/api/kravn || npx --yes ovsx@1.5.1 create-namespace kravn
+          npx --yes ovsx@1.5.1 publish --skip-duplicate --packagePath ./*.vsix

@@ -79,7 +79,7 @@ Mac that has the certificate and the key of the updates.
      dist/*.vsix dist/latest.json dist/SHA256SUMS
    ```
 
-3. Publishing the release uploads its packages to the VS Code Marketplace.
+3. Publishing the release uploads its packages to the VS Code Marketplace and to Open VSX.
 
 `scripts/release.sh` stops if one of the six packages is missing. To publish fewer, name them:
 `scripts/release.sh darwin-arm64 linux-x64`. On the other systems, Kravn stays in the version it has.
@@ -87,7 +87,8 @@ Mac that has the certificate and the key of the updates.
 Installed copies update to a version only if its release has `latest.json`, signed with the private key. A
 copy installed from the Marketplace is updated by the Marketplace.
 
-The Marketplace workflow uses the organization secret `PAT_AZURE_DEVOPS`. A pre-release isn't uploaded by
+The Marketplace workflow uses the organization secrets `PAT_AZURE_DEVOPS` and, for Open VSX, `OPEN_VSX_TOKEN`;
+without this one it skips that store. A pre-release isn't uploaded by
 itself; to upload it, or to try again: `gh workflow run marketplace.yml -f tag=v0.1.4`.
 
 How it is built inside: [`architecture.md`](https://github.com/kravn-ai/kravn-core/blob/main/docs/architecture.md). Rules for
