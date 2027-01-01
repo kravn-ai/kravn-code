@@ -2,7 +2,7 @@
   "name": "kravn-code",
   "displayName": "Kravn Code",
   "description": "Un solo panel para Claude, GPT, Gemini y modelos locales.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "kravn",
   "private": true,
   "license": "Apache-2.0",

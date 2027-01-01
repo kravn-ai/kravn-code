@@ -4,6 +4,8 @@ What each version of Kravn Code brings.
 
 ## [Unreleased]
 
+## [0.1.5] - 2027-01-01
+
 ### Fixed
 
 - After an update, every conversation uses the new version, also in a window you haven't reloaded yet. Until now it
